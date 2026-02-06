@@ -1,0 +1,322 @@
+{
+	"info": {
+		"_postman_id": "url-shortener-api",
+		"name": "URL Shortener API",
+		"description": "Coleção para testar a API de encurtamento de URLs",
+		"schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+	},
+	"variable": [
+		{
+			"key": "baseUrl",
+			"value": "http://localhost:5000",
+			"type": "string"
+		},
+		{
+			"key": "shortCode",
+			"value": "",
+			"type": "string"
+		}
+	],
+	"item": [
+		{
+			"name": "Shorten URL",
+			"event": [
+				{
+					"listen": "test",
+					"script": {
+						"exec": [
+							"pm.test('Status code is 200 or 201', function () {",
+							"    pm.expect(pm.response.code).to.be.oneOf([200, 201]);",
+							"});",
+							"",
+							"pm.test('Response has shortCode', function () {",
+							"    var jsonData = pm.response.json();",
+							"    pm.expect(jsonData).to.have.property('shortCode');",
+							"    pm.collectionVariables.set('shortCode', jsonData.shortCode);",
+							"});",
+							"",
+							"pm.test('Response has originalUrl', function () {",
+							"    var jsonData = pm.response.json();",
+							"    pm.expect(jsonData).to.have.property('originalUrl');",
+							"});",
+							"",
+							"pm.test('Response has clicks counter', function () {",
+							"    var jsonData = pm.response.json();",
+							"    pm.expect(jsonData).to.have.property('clicks');",
+							"});"
+						],
+						"type": "text/javascript"
+					}
+				}
+			],
+			"request": {
+				"method": "POST",
+				"header": [
+					{
+						"key": "Content-Type",
+						"value": "application/json"
+					}
+				],
+				"body": {
+					"mode": "raw",
+					"raw": "{\n    \"originalUrl\": \"https://www.google.com\"\n}"
+				},
+				"url": {
+					"raw": "{{baseUrl}}/api/shorten",
+					"host": [
+						"{{baseUrl}}"
+					],
+					"path": [
+						"api",
+						"shorten"
+					]
+				},
+				"description": "Encurta uma URL. Retorna a URL existente se já foi encurtada anteriormente."
+			},
+			"response": [
+				{
+					"name": "URL Created",
+					"originalRequest": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n    \"originalUrl\": \"https://www.google.com\"\n}"
+						},
+						"url": {
+							"raw": "{{baseUrl}}/api/shorten",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"api",
+								"shorten"
+							]
+						}
+					},
+					"status": "Created",
+					"code": 201,
+					"_postman_previewlanguage": "json",
+					"header": [
+						{
+							"key": "Content-Type",
+							"value": "application/json"
+						}
+					],
+					"body": "{\n    \"_id\": \"60d5f9b9e6b3a8001f8b4567\",\n    \"originalUrl\": \"https://www.google.com\",\n    \"shortCode\": \"abc123\",\n    \"clicks\": 0,\n    \"createdAt\": \"2024-01-29T12:00:00.000Z\",\n    \"updatedAt\": \"2024-01-29T12:00:00.000Z\",\n    \"__v\": 0\n}"
+				}
+			]
+		},
+		{
+			"name": "Shorten URL - Missing URL",
+			"request": {
+				"method": "POST",
+				"header": [
+					{
+						"key": "Content-Type",
+						"value": "application/json"
+					}
+				],
+				"body": {
+					"mode": "raw",
+					"raw": "{}"
+				},
+				"url": {
+					"raw": "{{baseUrl}}/api/shorten",
+					"host": [
+						"{{baseUrl}}"
+					],
+					"path": [
+						"api",
+						"shorten"
+					]
+				},
+				"description": "Testa erro quando URL não é fornecida"
+			},
+			"response": [
+				{
+					"name": "Bad Request - Missing URL",
+					"originalRequest": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{}"
+						},
+						"url": {
+							"raw": "{{baseUrl}}/api/shorten",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"api",
+								"shorten"
+							]
+						}
+					},
+					"status": "Bad Request",
+					"code": 400,
+					"_postman_previewlanguage": "json",
+					"header": [
+						{
+							"key": "Content-Type",
+							"value": "application/json"
+						}
+					],
+					"body": "{\n    \"error\": \"URL original é obrigatória\"\n}"
+				}
+			]
+		},
+		{
+			"name": "Shorten URL - Invalid URL",
+			"request": {
+				"method": "POST",
+				"header": [
+					{
+						"key": "Content-Type",
+						"value": "application/json"
+					}
+				],
+				"body": {
+					"mode": "raw",
+					"raw": "{\n    \"originalUrl\": \"url-invalida\"\n}"
+				},
+				"url": {
+					"raw": "{{baseUrl}}/api/shorten",
+					"host": [
+						"{{baseUrl}}"
+					],
+					"path": [
+						"api",
+						"shorten"
+					]
+				},
+				"description": "Testa erro quando URL é inválida"
+			},
+			"response": [
+				{
+					"name": "Bad Request - Invalid URL",
+					"originalRequest": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n    \"originalUrl\": \"url-invalida\"\n}"
+						},
+						"url": {
+							"raw": "{{baseUrl}}/api/shorten",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"api",
+								"shorten"
+							]
+						}
+					},
+					"status": "Bad Request",
+					"code": 400,
+					"_postman_previewlanguage": "json",
+					"header": [
+						{
+							"key": "Content-Type",
+							"value": "application/json"
+						}
+					],
+					"body": "{\n    \"error\": \"URL inválida\"\n}"
+				}
+			]
+		},
+		{
+			"name": "Redirect to Original URL",
+			"event": [
+				{
+					"listen": "test",
+					"script": {
+						"exec": [
+							"pm.test('Status code is 302 (redirect)', function () {",
+							"    pm.expect(pm.response.code).to.equal(302);",
+							"});"
+						],
+						"type": "text/javascript"
+					}
+				}
+			],
+			"request": {
+				"method": "GET",
+				"header": [],
+				"url": {
+					"raw": "{{baseUrl}}/{{shortCode}}",
+					"host": [
+						"{{baseUrl}}"
+					],
+					"path": [
+						"{{shortCode}}"
+					]
+				},
+				"description": "Redireciona para a URL original usando o código curto. Use após executar 'Shorten URL' para usar o shortCode salvo."
+			},
+			"response": []
+		},
+		{
+			"name": "Redirect - Not Found",
+			"request": {
+				"method": "GET",
+				"header": [],
+				"url": {
+					"raw": "{{baseUrl}}/codigo-inexistente",
+					"host": [
+						"{{baseUrl}}"
+					],
+					"path": [
+						"codigo-inexistente"
+					]
+				},
+				"description": "Testa erro quando código não existe"
+			},
+			"response": [
+				{
+					"name": "Not Found",
+					"originalRequest": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{baseUrl}}/codigo-inexistente",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"codigo-inexistente"
+							]
+						}
+					},
+					"status": "Not Found",
+					"code": 404,
+					"_postman_previewlanguage": "json",
+					"header": [
+						{
+							"key": "Content-Type",
+							"value": "application/json"
+						}
+					],
+					"body": "{\n    \"error\": \"URL não encontrada\"\n}"
+				}
+			]
+		}
+	]
+}
